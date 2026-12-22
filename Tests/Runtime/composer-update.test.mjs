@@ -98,3 +98,63 @@ document.getElementById('report').textContent=JSON.stringify({radius:style('rail
     assert.equal(report.generated,'none');
   }finally{await fs.rm(dir,{recursive:true,force:true});}
 });
+
+test('wide Home and thread art survives the 26.1218 page backing', {skip: !hasBrowser, timeout: 30000}, async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'dreamskin-page-'));
+  try {
+    const page = path.join(dir, 'fixture.html');
+    await fs.writeFile(page, `<!doctype html>
+<html data-dream-skin="active" data-dream-art-wide="true">
+<style>
+[data-app-shell-surface-backing] { position: relative; background: black }
+[data-app-shell-surface-backing]::after { content: ""; outline: 1px solid pink; box-shadow: inset 0 0 0 1px pink }
+[data-app-shell-page-surface] > div::before { content: ""; position: absolute; inset: 0; background: black }
+</style><style>${css}</style>
+<body data-app-shell-sidebar-open="true">
+<div data-app-shell-workspace><div id="page" data-app-shell-page-surface>
+<div data-app-shell-surface-backing></div>
+<main data-app-shell-main-surface><div role="main"></div></main>
+</div></div><pre id="report"></pre>
+<script>
+const root = document.documentElement;
+const backing = document.querySelector('[data-app-shell-surface-backing]');
+function sample() {
+  const layer = getComputedStyle(backing, '::before');
+  const edge = getComputedStyle(backing, "::after");
+  return [getComputedStyle(backing).backgroundColor, layer.width, layer.backgroundColor, layer.maskImage,
+    edge.outlineStyle, edge.boxShadow];
+}
+const home = sample();
+document.body.dataset.appShellSidebarOpen = 'false';
+const closed = sample();
+document.querySelector('[role="main"]').remove();
+root.dataset.dreamTaskMode = 'full';
+const thread = sample();
+root.dataset.dreamArtWide = 'false';
+const narrow = sample();
+root.dataset.dreamArtWide = 'true';
+document.querySelector('#page').removeAttribute('data-app-shell-page-surface');
+document.querySelector('[data-app-shell-workspace]').prepend(backing);
+document.body.dataset.appShellSidebarOpen = 'true';
+document.querySelector('#report').textContent = JSON.stringify([home, closed, thread, narrow, sample()]);
+</script>`);
+    const result = await dumpDOM(browser, ['--headless', '--disable-gpu', '--no-first-run',
+      '--disable-background-networking', `--user-data-dir=${dir}/profile`, '--dump-dom', pathToFileURL(page).href]);
+    const [home, closed, thread, narrow, legacy] = JSON.parse(result.match(/<pre id="report">([^<]+)<\/pre>/)[1]);
+    const clear = 'rgba(0, 0, 0, 0)';
+    for (const open of [home, legacy]) {
+      assert.equal(open[0], clear);
+      assert.equal(open[1], '60px');
+      assert.match(open[3], /linear-gradient/);
+    }
+    for (const pane of [closed, thread]) {
+      assert.equal(pane[0], clear);
+      assert.equal(pane[2], clear);
+    }
+    for (const pane of [home, closed, thread, legacy]) assert.deepEqual(pane.slice(4), ['none', 'none']);
+    assert.equal(narrow[4], 'solid');
+    assert.equal(narrow[2], 'rgb(0, 0, 0)');
+  } finally {
+    await fs.rm(dir, {recursive: true, force: true});
+  }
+});

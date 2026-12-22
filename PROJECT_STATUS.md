@@ -1,3 +1,12 @@
+## Codex Studio 0.1.38 release candidate — 2026-12-22
+
+Backported the ChatGPT 26.1218.42203 wide wallpaper and decorative outline
+fixes onto 0.1.37. All 46 release-tree runtime tests passed, including the
+new Home and thread regression fixture. The CSS changes were checked live
+in /Applications/ChatGPT.app on the development runtime. This release
+excludes unrelated development styles. Use a newer runtime version for
+future work based on the development branch.
+
 ## ChatGPT 26.1117.31558 theme compatibility verified — 2026-11-20
 
 Golden Gate applied on the local Mac with runtime 1.9.32. The main title bar matched the updated selector, the renderer passed verification, and the artwork was visible behind the conversation and sidebar after clearing the new shell backing. All 45 runtime tests passed.
