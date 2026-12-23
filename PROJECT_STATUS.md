@@ -1,3 +1,10 @@
+## Codex Studio 0.1.39 release candidate
+
+Backported the ChatGPT 26.1218.51550 footer fix onto 0.1.38. DreamSkin
+1.9.47 clears the gradient and solid band on both transcript footer layouts.
+All 46 runtime tests passed. Swift tests had 40 passes and two skips.
+The development stylesheet was checked live in /Applications/ChatGPT.app.
+
 ## Codex Studio 0.1.38 release candidate — 2026-12-22
 
 Backported the ChatGPT 26.1218.42203 wide wallpaper and decorative outline

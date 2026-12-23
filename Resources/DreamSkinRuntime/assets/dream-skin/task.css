@@ -477,11 +477,11 @@ html[data-dream-skin="active"][data-dream-art-wide="true"]
   background-color: transparent !important;
 }
 
-/* The transcript-aligned footer paints its backdrop through pseudo-elements. */
+/* ChatGPT 26.1218 positions the transcript footer without the absolute class. */
 html[data-dream-skin="active"][data-dream-art-wide="true"]
-  [class^="footer-"][class*=" shiftWithTranscript-"][class~="pointer-events-none"][class~="absolute"][class~="bottom-0"][class~="z-20"]::before,
+  [class^="footer-"][class*=" shiftWithTranscript-"][class~="pointer-events-none"]:is(.absolute, .inset-x-0)[class~="bottom-0"][class~="z-20"]::before,
 html[data-dream-skin="active"][data-dream-art-wide="true"]
-  [class^="footer-"][class*=" shiftWithTranscript-"][class~="pointer-events-none"][class~="absolute"][class~="bottom-0"][class~="z-20"]::after {
+  [class^="footer-"][class*=" shiftWithTranscript-"][class~="pointer-events-none"]:is(.absolute, .inset-x-0)[class~="bottom-0"][class~="z-20"]::after {
   background: transparent !important;
 }
 
